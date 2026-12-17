@@ -24,14 +24,14 @@ Accurate prediction of surrounding agents' motion is essential for safe autonomo
 
 ### Create and Activate Virtual Environment
 ```
-conda create -n SFSP python=3.11
-conda activate SFSP
+conda create -n EFSP python=3.11
+conda activate EFSP
 ```
 
 <!-- ```
 conda deactivate #Deactivate the current environment
-conda env remove --name SFSP  # Remove the SFSP environment
-conda env list   #Verify that the SFSP environment was removed
+conda env remove --name EFSP  # Remove the EFSP environment
+conda env list   #Verify that the EFSP environment was removed
 ``` -->
 
 ### Install PyTorch
@@ -72,7 +72,7 @@ pip install . --no-build-isolation
 ### nuScenes
 Please follow the [official guidelines.](https://www.nuscenes.org/nuscenes#download) -->
 
-Store the Argoverse 2 Motion Forecasting dataset outside the SFSP repository.
+Store the Argoverse 2 Motion Forecasting dataset outside the EFSP repository.
 If you store the Argoverse 2 (AV2) dataset at `~/data/Argoverse2`, its directory structure  be:
 
 ```
@@ -104,11 +104,11 @@ python preprocess_av.py --data_root=~/data/Argoverse2 -p
 ```
 
 If preprocessing fails with an error involving `np.bool`, open the
-`av2/utils/typing.py` file shown in the traceback. In the `SFSP` Conda
+`av2/utils/typing.py` file shown in the traceback. In the `EFSP` Conda
 environment with Python 3.11, the file may be located at:
 
 ```text
-~/anaconda3/envs/SFSP/lib/python3.11/site-packages/av2/utils/typing.py
+~/anaconda3/envs/EFSP/lib/python3.11/site-packages/av2/utils/typing.py
 ```
 
 Find the `NDArrayBool` definition (around line 15) and replace `np.bool`
@@ -130,13 +130,13 @@ python preprocess_av.py --data_root=/path/to/av1_data_root -p --av1
 For nuScenes please run the standalone [`nus_extractor.py`](https://github.com/a-pru/sharp/blob/main/src/datamodules/nus_extractor.py) script in the `src/datamodules` folder. -->
 
 
-After preprocessing, SFSP loads the processed dataset directly from the absolute path specified in the configuration. Keeping the dataset outside the repository allows you to back up the project without copying the dataset each time.
+After preprocessing, EFSP loads the processed dataset directly from the absolute path specified in the configuration. Keeping the dataset outside the repository allows you to back up the project without copying the dataset each time.
 
 
 ### The structure of the dataset after processing
 ```
 ~/data/Argoverse2
-└── SFSP_processed
+└── EFSP_processed
     ├── train
     ├── val
     └── test
@@ -145,23 +145,23 @@ After preprocessing, SFSP loads the processed dataset directly from the absolute
 
 
 ## 🚗 Training on Single-Agent Benchmarks
-Train SFSP model on single-agent data using
+Train EFSP model on single-agent data using
 
 ```
-python train.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/
+python train.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/
 ```
 Select the data root for the corresponding dataset.  
 
 ## 📊 Evaluation on Single-Agent Benchmarks
-Evaluate SFSP model using
+Evaluate EFSP model using
 ```
-python eval.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/ checkpoint=/path/to/checkpoint.ckpt
+python eval.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/ checkpoint=/path/to/checkpoint.ckpt
 ```
 Select the data root for the corresponding dataset. 
 
 **AV2 Single-Agent Checkpoint provided in the repository.**
 ```
-python eval.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/ checkpoint=exps/av2_single_agent/epoch_58-minFDE6_1.1636806726455688.ckpt
+python eval.py --config-name=config datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/ checkpoint=exps/av2_single_agent/epoch_58-minFDE6_1.1636806726455688.ckpt
 ```
 
 Expected results:
@@ -172,7 +172,7 @@ Expected results:
 ## 🎬 AV2 Single-Agent Visualization
 Visualize the prediction results using
 ```
-python visualize_av2_sa.py --checkpoint=/path/to/checkpoint.ckpt --scenario-index=77 --output=outputs/SFSP-av2/scene.mp4 --image-output=outputs/SFSP-av2/scene.png --duration=11 --fps=10 --dpi=150
+python visualize_av2_sa.py --checkpoint=/path/to/checkpoint.ckpt --scenario-index=77 --output=outputs/EFSP-av2/scene.mp4 --image-output=outputs/EFSP-av2/scene.png --duration=11 --fps=10 --dpi=150
 ```
 
 
@@ -194,7 +194,7 @@ python visualize_av2_sa.py --checkpoint=/path/to/checkpoint.ckpt --scenario-inde
 Initialize the Multi-Agent Model from a Single-Agent Checkpoint
 
 Before training the multi-agent model, set `pretrained_single_agent` in
-`SFSP_ma.yaml` to the path of your trained single-agent checkpoint.
+`EFSP_ma.yaml` to the path of your trained single-agent checkpoint.
 The multi-agent model uses this checkpoint to initialize the forecasting
 backbone shared across focal agents.
 
@@ -203,20 +203,20 @@ pretrained_single_agent: /path/to/single_agent_checkpoint.ckpt
 ```
 
 
-Train SFSP model for multi-agent trajectory prediction:
+Train EFSP model for multi-agent trajectory prediction:
 ```
-python train.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/
+python train.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/
 ```
 
 ## 📊 Evaluation on AV2 Multi-Agent Benchmark
 
-Evaluate SFSP model using
+Evaluate EFSP model using
 ```
-python eval.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/ checkpoint=/path/to/checkpoint.ckpt
+python eval.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/ checkpoint=/path/to/checkpoint.ckpt
 ```
 **AV2 Multi-Agent Checkpoint provided in the repository.**
 ```
-python eval.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/SFSP_processed/ checkpoint=exps/av2_multi_agent/epoch_25-AvgMinFDE_1.1915645599365234.ckpt
+python eval.py --config-name=config_ma datamodule.pl_module.data_root=~/data/Argoverse2/EFSP_processed/ checkpoint=exps/av2_multi_agent/epoch_25-AvgMinFDE_1.1915645599365234.ckpt
 ```
 Expected results:
 
@@ -228,7 +228,7 @@ Expected results:
 ## 🎬 AV2 Single-Agent Visualization
 Visualize the prediction results using
 ```
-python visualize_av2_ma.py --checkpoint=/path/to/checkpoint.ckpt --scenario-index=77 --output=outputs/SFSP-av2/scene.mp4 --image-output=outputs/SFSP-av2/scene.png --duration=11 --fps=10 --dpi=150
+python visualize_av2_ma.py --checkpoint=/path/to/checkpoint.ckpt --scenario-index=77 --output=outputs/EFSP-av2/scene.mp4 --image-output=outputs/EFSP-av2/scene.png --duration=11 --fps=10 --dpi=150
 ```
 
 ## 📈 Monitor Training with TensorBoard
@@ -236,8 +236,8 @@ python visualize_av2_ma.py --checkpoint=/path/to/checkpoint.ckpt --scenario-inde
 From the repository root, activate the training environment and launch TensorBoard:
 
 ```
-conda activate SFSP
-tensorboard --logdir outputs/SFSP-av2/lightning_logs
+conda activate EFSP
+tensorboard --logdir outputs/EFSP-av2/lightning_logs
 ```
 
 Open [http://localhost:6006](http://localhost:6006) in your browser to view the
@@ -250,7 +250,7 @@ experiment's `lightning_logs` directory.
 
 <!-- ## Bibtex
 ```bibtex
-@article{Renhuan2027SFSP,
+@article{Renhuan2027EFSP,
   title={EFSP: An Error-Feedback-Enhanced Streaming Prediction Framework with Memory Correction and Trajectory Refinement},
   author={Renhuan Ji, Shaohua Cui, Feng Rui, Yuxiang Liao, Baozhen Yao, Junjie Zhang},
   journal={ },
